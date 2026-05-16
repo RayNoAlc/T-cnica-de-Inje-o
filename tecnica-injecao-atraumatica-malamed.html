@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Técnica de Injeção Atraumática – Malamed 2013</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy:        #09111f;
+      --navy-mid:    #111d33;
+      --navy-light:  #192b4a;
+      --gold:        #c8a22a;
+      --gold-light:  #e6c45a;
+      --gold-faint:  rgba(200,162,42,0.12);
+      --cream:       #f2ece0;
+      --cream-dim:   #cfc6b0;
+      --teal:        #1e8a9a;
+      --teal-faint:  rgba(30,138,154,0.12);
+      --purple:      #7c5ce0;
+      --purple-faint:rgba(124,92,224,0.12);
+      --green:       #22a06b;
+      --green-faint: rgba(34,160,107,0.12);
+      --red:         #c0392b;
+      --red-faint:   rgba(192,57,43,0.12);
+      --text:        #ddd6c8;
+      --muted:       #8a8070;
+      --border:      rgba(200,162,42,0.15);
+      --card:        rgba(255,255,255,0.03);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--navy);
+      color: var(--text);
+      line-height: 1.78;
+      font-size: 15.5px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 50% at 10% 5%,  rgba(30,138,154,0.10) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 70% at 92% 95%,  rgba(200,162,42,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse 80% 40% at 50% 50%,  rgba(17,29,51,0.5)   0%, transparent 70%);
+    }
+
+    .wrap {
+      position: relative; z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 28px 96px;
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 76px 0 52px;
+      animation: fadeDown .7s ease both;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px; letter-spacing: 3.5px; text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-faint);
+      border: 1px solid rgba(200,162,42,0.28);
+      padding: 5px 18px; border-radius: 2px;
+      margin-bottom: 30px;
+    }
+    .ref-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; letter-spacing: 1.5px; color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.1rem, 5.5vw, 3.6rem);
+      font-weight: 800; line-height: 1.15;
+      color: var(--cream); margin-bottom: 20px;
+    }
+    .hero h1 em { color: var(--gold-light); font-style: italic; }
+    .hero-sub {
+      font-size: 1rem; color: var(--muted);
+      max-width: 560px; margin: 0 auto;
+      font-weight: 300; line-height: 1.8;
+    }
+    .hero-rule {
+      width: 100px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 44px auto 0;
+    }
+
+    /* META */
+    .meta {
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 10px; margin: 44px 0 56px;
+      animation: fadeUp .6s .2s ease both;
+    }
+    .pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 40px; padding: 7px 18px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--cream-dim);
+    }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+
+    /* INTRO */
+    .intro {
+      background: var(--teal-faint);
+      border: 1px solid rgba(30,138,154,0.25);
+      border-left: 4px solid var(--teal);
+      border-radius: 4px; padding: 32px 38px;
+      margin-bottom: 60px;
+      animation: fadeUp .6s .3s ease both;
+    }
+    .intro h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem; color: var(--gold-light); margin-bottom: 12px;
+    }
+    .intro p { font-size: .94rem; color: var(--text); line-height: 1.85; }
+    .intro p + p { margin-top: 10px; }
+
+    /* TOC */
+    .toc {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 6px; padding: 28px 34px; margin-bottom: 60px;
+      animation: fadeUp .6s .35s ease both;
+    }
+    .toc-head {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      letter-spacing: 3px; text-transform: uppercase; color: var(--gold);
+      margin-bottom: 20px;
+    }
+    .toc-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px 28px;
+      list-style: none;
+    }
+    @media(max-width:560px){ .toc-grid { grid-template-columns: 1fr; } }
+    .toc-grid li a {
+      display: flex; align-items: baseline; gap: 9px;
+      font-size: .84rem; color: var(--muted); text-decoration: none;
+      transition: color .2s; padding: 3px 0;
+    }
+    .toc-grid li a:hover { color: var(--cream); }
+    .toc-n {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      color: rgba(200,162,42,.45); min-width: 32px; flex-shrink: 0;
+    }
+
+    /* LEGEND */
+    .legend {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 6px; padding: 18px 26px;
+      margin-bottom: 40px;
+    }
+    .legend-title {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted);
+      width: 100%; margin-bottom: 2px;
+    }
+    .leg { display: flex; align-items: center; gap: 7px; font-size: .82rem; color: var(--muted); }
+    .leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+    /* SECTION HEADER */
+    .sec-hdr {
+      display: flex; align-items: center; gap: 16px;
+      margin: 72px 0 36px;
+    }
+    .sec-hdr h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.65rem; font-weight: 700; color: var(--cream);
+      white-space: nowrap;
+    }
+    .sec-line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(200,162,42,.35), transparent); }
+    .sec-line.r { background: linear-gradient(270deg, rgba(200,162,42,.35), transparent); }
+    .sec-label { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 2px; color: var(--gold); }
+
+    /* CARDS */
+    .grid { display: grid; gap: 18px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 6px; padding: 26px 30px 26px 26px;
+      display: grid; grid-template-columns: 60px 1fr;
+      gap: 0 22px; align-items: start;
+      transition: border-color .22s, background .22s, transform .22s;
+      animation: fadeUp .45s ease both;
+    }
+    .card:hover {
+      border-color: rgba(200,162,42,.4);
+      background: rgba(255,255,255,.048);
+      transform: translateX(5px);
+    }
+
+    .ph-mat  { border-left: 3px solid var(--teal); }
+    .ph-prep { border-left: 3px solid var(--purple); }
+    .ph-pre  { border-left: 3px solid var(--green); }
+    .ph-inj  { border-left: 3px solid var(--gold); }
+    .ph-pos  { border-left: 3px solid var(--red); }
+
+    .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem; font-weight: 800;
+      line-height: 1; color: rgba(200,162,42,.18);
+      text-align: right; padding-top: 2px; user-select: none;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+      padding: 2px 10px; border-radius: 2px; margin-bottom: 9px;
+    }
+    .b-mat  { background: var(--teal-faint);   color:#5ecfdb; border:1px solid rgba(30,138,154,.3); }
+    .b-prep { background: var(--purple-faint);  color:#b8a0f0; border:1px solid rgba(124,92,224,.3); }
+    .b-pre  { background: var(--green-faint);   color:#5ad4a0; border:1px solid rgba(34,160,107,.3); }
+    .b-inj  { background: var(--gold-faint);    color:var(--gold-light); border:1px solid rgba(200,162,42,.3); }
+    .b-pos  { background: var(--red-faint);     color:#e07b70; border:1px solid rgba(192,57,43,.3); }
+
+    .title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.08rem; font-weight: 600; color: var(--cream);
+      margin-bottom: 9px; line-height: 1.35;
+    }
+    .desc { font-size: .91rem; color: var(--muted); line-height: 1.78; }
+
+    .sub {
+      margin-top: 16px; padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+    .sub-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase;
+      color: rgba(200,162,42,.55); margin-bottom: 7px;
+    }
+    .sub-title {
+      font-family: 'Playfair Display', serif;
+      font-size: .98rem; font-weight: 600; color: var(--cream-dim);
+      margin-bottom: 7px;
+    }
+    .sub-desc { font-size: .89rem; color: var(--muted); line-height: 1.75; }
+
+    .tip {
+      margin-top: 13px; padding: 9px 14px;
+      background: rgba(200,162,42,.06);
+      border-left: 2px solid rgba(200,162,42,.35);
+      border-radius: 0 3px 3px 0;
+      font-size: .85rem; color: var(--cream-dim); font-style: italic;
+    }
+    .tip strong {
+      font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--gold); font-style: normal;
+    }
+
+    .opt {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace; font-size: 9px;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted); border: 1px solid rgba(138,128,112,.3);
+      padding: 1px 8px; border-radius: 2px; margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .card:nth-child(1)  { animation-delay:.04s }
+    .card:nth-child(2)  { animation-delay:.08s }
+    .card:nth-child(3)  { animation-delay:.11s }
+    .card:nth-child(4)  { animation-delay:.14s }
+    .card:nth-child(5)  { animation-delay:.17s }
+    .card:nth-child(6)  { animation-delay:.20s }
+    .card:nth-child(7)  { animation-delay:.23s }
+    .card:nth-child(8)  { animation-delay:.26s }
+    .card:nth-child(9)  { animation-delay:.29s }
+    .card:nth-child(10) { animation-delay:.32s }
+    .card:nth-child(11) { animation-delay:.35s }
+    .card:nth-child(12) { animation-delay:.38s }
+    .card:nth-child(13) { animation-delay:.41s }
+    .card:nth-child(14) { animation-delay:.44s }
+    .card:nth-child(15) { animation-delay:.47s }
+    .card:nth-child(16) { animation-delay:.50s }
+    .card:nth-child(17) { animation-delay:.53s }
+    .card:nth-child(18) { animation-delay:.56s }
+    .card:nth-child(19) { animation-delay:.59s }
+
+    /* CALLOUTS */
+    .callout { border-radius: 4px; padding: 22px 28px; margin: 48px 0; }
+    .callout-red  { background:var(--red-faint);  border:1px solid rgba(192,57,43,.3); border-left:4px solid var(--red); }
+    .callout-gold { background:var(--gold-faint); border:1px solid rgba(200,162,42,.25); border-left:4px solid var(--gold); }
+    .callout-lbl { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; margin-bottom:8px; }
+    .lbl-red  { color:#e07b70; }
+    .lbl-gold { color:var(--gold-light); }
+    .callout p { font-size:.92rem; color:var(--muted); }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+    table { width:100%; border-collapse:collapse; font-size:.88rem; }
+    thead tr { background:rgba(200,162,42,.1); border-bottom:1px solid rgba(200,162,42,.28); }
+    th {
+      font-family:'JetBrains Mono',monospace; font-size:9.5px;
+      letter-spacing:2px; text-transform:uppercase; color:var(--gold);
+      text-align:left; padding:13px 16px; white-space:nowrap;
+    }
+    tbody tr { border-bottom:1px solid rgba(255,255,255,.04); transition:background .18s; }
+    tbody tr:hover { background:rgba(255,255,255,.03); }
+    td { padding:11px 16px; vertical-align:middle; color:var(--muted); }
+    td:first-child { font-family:'JetBrains Mono',monospace; font-size:12px; color:rgba(200,162,42,.5); width:52px; }
+    td:nth-child(2) { color:var(--text); }
+    td .opt-t {
+      font-family:'JetBrains Mono',monospace; font-size:8.5px;
+      letter-spacing:1px; color:var(--muted);
+      border:1px solid rgba(138,128,112,.3); padding:1px 6px;
+      border-radius:2px; margin-left:6px; white-space:nowrap;
+    }
+
+    /* PRINCIPLES */
+    .principles { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media(max-width:580px){ .principles { grid-template-columns:1fr; } }
+    .pcrd { background:var(--card); border:1px solid var(--border); border-radius:6px; padding:22px 26px; }
+    .pcrd h3 { font-family:'Playfair Display',serif; font-size:1rem; color:var(--gold-light); margin-bottom:9px; }
+    .pcrd p { font-size:.86rem; color:var(--muted); line-height:1.72; }
+
+    /* FOOTER */
+    footer { margin-top:80px; padding-top:30px; border-top:1px solid rgba(255,255,255,.06); text-align:center; }
+    footer p { font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:1.5px; color:rgba(138,128,112,.45); line-height:2.1; }
+
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-14px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(18px);  } to { opacity:1; transform:translateY(0); } }
+
+    @media(max-width:520px){
+      .card { grid-template-columns:44px 1fr; gap:0 14px; padding:20px 18px; }
+      .num  { font-size:2rem; }
+      .hero { padding:50px 0 38px; }
+      .intro, .toc { padding:22px 22px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="eyebrow">Anestesiologia · Odontologia</div>
+    <div class="ref-line">MALAMED, S.F. · Handbook of Local Anesthesia · 6.ª Ed., 2013 · Cap. 11 · p. 157–167</div>
+    <h1>Técnica de Injeção<br><em>Atraumática</em></h1>
+    <p class="hero-sub">
+      Os 19 passos sequenciais descritos por Malamed para a administração de anestésico local
+      de forma indolor, segura e atraumática — fielmente baseados no texto original do Capítulo 11.
+    </p>
+    <div class="hero-rule"></div>
+  </header>
+
+  <!-- META -->
+  <div class="meta">
+    <div class="pill"><span class="pill-dot"></span>19 Passos Sequenciais</div>
+    <div class="pill"><span class="pill-dot"></span>5 Fases Clínicas</div>
+    <div class="pill"><span class="pill-dot"></span>Passos duplos: 7, 11 e 16</div>
+    <div class="pill"><span class="pill-dot"></span>Nathan Friedman · USC · Malamed 2013</div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="intro">
+    <h2>Contexto e Filosofia</h2>
+    <p>
+      Malamed afirma que a administração de anestésico local <em>não precisa e não deveria ser dolorosa</em>. Estudo de Matsuura mostrou que <strong>54,9% das urgências médicas em consultórios japoneses</strong> ocorreram durante ou nos 5 minutos após a injeção — na maioria das vezes por estresse associado ao ato injetório, não ao fármaco. Em outro estudo norte-americano com 4.309 dentistas, mais da metade de 30.000 urgências registradas foram síncopes vasovagais durante ou logo após a injeção.
+    </p>
+    <p>
+      A técnica foi desenvolvida pelo Dr. <strong>Nathan Friedman</strong> e o Departamento de Comportamento Humano da University of Southern California (USC). Ela possui <strong>dois componentes inseparáveis</strong>: o aspecto <em>técnico</em> e o de <em>comunicação</em>. Os passos com letra "B" (7B, 11B, 16B) são exclusivamente de comunicação e ocorrem simultaneamente aos passos "A" correspondentes.
+    </p>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-head">Sumário — 19 Passos</div>
+    <ul class="toc-grid">
+      <li><a href="#p1"><span class="toc-n">01</span>Agulha afiada e esterilizada</a></li>
+      <li><a href="#p2"><span class="toc-n">02</span>Verificar o fluxo da solução</a></li>
+      <li><a href="#p3"><span class="toc-n">03</span>Necessidade de aquecer?</a></li>
+      <li><a href="#p4"><span class="toc-n">04</span>Posicionar o paciente</a></li>
+      <li><a href="#p5"><span class="toc-n">05</span>Secar o tecido</a></li>
+      <li><a href="#p6"><span class="toc-n">06</span>Antisséptico tópico (opcional)</a></li>
+      <li><a href="#p7"><span class="toc-n">07A·B</span>Anestésico tópico + comunicar</a></li>
+      <li><a href="#p8"><span class="toc-n">08</span>Apoio firme para a mão</a></li>
+      <li><a href="#p9"><span class="toc-n">09</span>Distender o tecido</a></li>
+      <li><a href="#p10"><span class="toc-n">10</span>Seringa fora do campo visual</a></li>
+      <li><a href="#p11"><span class="toc-n">11A·B</span>Inserir agulha + monitorar</a></li>
+      <li><a href="#p12"><span class="toc-n">12</span>Injetar gotas (opcional)</a></li>
+      <li><a href="#p13"><span class="toc-n">13</span>Avançar lentamente ao alvo</a></li>
+      <li><a href="#p14"><span class="toc-n">14</span>Gotas antes de tocar o periósteo</a></li>
+      <li><a href="#p15"><span class="toc-n">15</span>Aspirar × 2</a></li>
+      <li><a href="#p16"><span class="toc-n">16A·B</span>Depositar devagar + comunicar</a></li>
+      <li><a href="#p17"><span class="toc-n">17</span>Retirar e reencapar</a></li>
+      <li><a href="#p18"><span class="toc-n">18</span>Observar o paciente</a></li>
+      <li><a href="#p19"><span class="toc-n">19</span>Registrar no prontuário</a></li>
+    </ul>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-title">Fases da Técnica</div>
+    <div class="leg"><span class="leg-dot" style="background:var(--teal)"></span>Materiais</div>
+    <div class="leg"><span class="leg-dot" style="background:var(--purple)"></span>Preparação do Paciente</div>
+    <div class="leg"><span class="leg-dot" style="background:var(--green)"></span>Pré-Injeção</div>
+    <div class="leg"><span class="leg-dot" style="background:var(--gold)"></span>Injeção</div>
+    <div class="leg"><span class="leg-dot" style="background:var(--red)"></span>Pós-Injeção</div>
+  </div>
+
+  <!-- OS 19 PASSOS -->
+  <div class="sec-hdr">
+    <span class="sec-label">passos</span>
+    <div class="sec-line"></div>
+    <h2>Os 19 Passos</h2>
+    <div class="sec-line r"></div>
+  </div>
+
+  <div class="grid">
+
+    <!-- 1 -->
+    <div class="card ph-mat" id="p1">
+      <div class="num">01</div>
+      <div class="body">
+        <div class="badge b-mat">Materiais</div>
+        <div class="title">Utilizar agulha afiada e esterilizada</div>
+        <div class="desc">
+          As agulhas descartáveis de aço inoxidável atuais são afiadas e raramente causam dor na inserção ou retirada. Porém, como são fabricadas por máquinas, podem apresentar <em>rebarbas em anzol</em> na ponta — o que resulta em inserção indolor mas retirada dolorosa, quando a ponta rasga o tecido não anestesiado. Para verificar, arraste a ponta da agulha contra gaze estéril de 5×5 cm: se desfiar, há rebarba e a agulha não deve ser usada. (Esse teste é opcional se houver risco de contaminação da agulha.)
+          <br><br>
+          A cada penetração o fio diminui — a partir da <strong>terceira ou quarta penetração</strong> já se percebe resistência crescente e aumento da dor. Recomenda-se trocar a agulha após esse número de penetrações. Múltiplos estudos mostram que pacientes não distinguem entre agulhas 25G, 27G e 30G inseridas na mucosa — agulhas 23G ou maiores causam mais dor na inserção inicial.
+        </div>
+        <div class="tip"><strong>Calibre —</strong> A escolha deve ser ditada exclusivamente pela técnica a realizar. Agulhas 25G são preferidas em bloqueios com alto risco de aspiração positiva, por permitirem aspiração mais confiável.</div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="card ph-mat" id="p2">
+      <div class="num">02</div>
+      <div class="body">
+        <div class="badge b-mat">Materiais</div>
+        <div class="title">Verificar o fluxo da solução anestésica</div>
+        <div class="desc">
+          Após carregar o tubete corretamente na seringa e encaixar o arpão de aspiração no diafragma de silicone, <strong>purgue a agulha</strong> depositando algumas gotas da solução anestésica. Esta manobra garante que existe fluxo livre da solução quando ela for depositada na zona-alvo. Basta purgar poucas gotas para confirmar a permeabilidade do sistema.
+        </div>
+        <div class="tip"><strong>Por quê? —</strong> Um bloqueio de fluxo (ar retido, diafragma mal perfurado) descoberto durante a injeção força a interrupção e o reinício do procedimento — causando trauma desnecessário ao paciente num momento crítico.</div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="card ph-mat" id="p3">
+      <div class="num">03</div>
+      <div class="body">
+        <div class="badge b-mat">Materiais</div>
+        <div class="title">Avaliar a necessidade de aquecer o tubete ou a seringa</div>
+        <div class="desc">
+          <strong>Não há razão para aquecer ativamente o tubete armazenado em temperatura ambiente (~22 °C)</strong> — o paciente não perceberá a solução nem fria nem quente. Os problemas ocorrem em dois extremos: tubetes guardados em <em>aquecedores de lâmpada elétrica</em> ficam quentes demais (causando desconforto ao paciente e efeitos adversos sobre o conteúdo do tubete); tubetes guardados na <em>geladeira</em> devem retornar à temperatura ambiente antes do uso.
+          <br><br>
+          Quanto à seringa metálica, um objeto metálico frio pode incomodar psicologicamente — recomenda-se segurá-la na palma da mão por cerca de 30 segundos antes do uso. Seringas plásticas não apresentam esse problema.
+        </div>
+        <div class="tip"><strong>Atenção —</strong> A recomendação de Malamed é manter a temperatura do tubete e da seringa o mais próxima possível da temperatura ambiente — preferencialmente sem utilizar dispositivos mecânicos de aquecimento.</div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="card ph-prep" id="p4">
+      <div class="num">04</div>
+      <div class="body">
+        <div class="badge b-prep">Preparação</div>
+        <div class="title">Posicionar o paciente corretamente</div>
+        <div class="desc">
+          Todo paciente que receberá injeção de anestésico local deve estar em <strong>posição fisiológica adequada</strong> antes e durante a injeção. Malamed recomenda o <em>decúbito supino</em> (cabeça e coração paralelos ao solo, pés ligeiramente elevados). O principal objetivo é prevenir o <strong>síncope vasovagal</strong> — a urgência médica mais comum em Odontologia.
+          <br><br>
+          Em posição ereta, a ansiedade direciona sangue para a musculatura esquelética. Sem o movimento muscular ("aguento como um homem"), o volume sanguíneo acumulado nos músculos reduz o retorno venoso ao coração, diminuindo o débito cardíaco para o cérebro — causando isquemia cerebral que pode culminar no desmaio. Na posição supina, esse mecanismo é neutralizado.
+        </div>
+        <div class="tip"><strong>Dado —</strong> Mais de metade das 30.000 urgências médicas relatadas por 4.309 dentistas norte-americanos foram síncopes vasovagais — a maioria durante ou logo após a injeção do anestésico.</div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="card ph-prep" id="p5">
+      <div class="num">05</div>
+      <div class="body">
+        <div class="badge b-prep">Preparação</div>
+        <div class="title">Secar o tecido com gaze estéril</div>
+        <div class="desc">
+          Com uma gaze de 5×5 cm, seca-se o tecido na região de penetração da agulha, removendo resíduos macroscópicos e saliva. Se for necessário retrair o lábio para garantir visibilidade adequada durante a injeção, ele também deve ser seco — para facilitar a retração. A secagem é o pré-requisito direto para a eficácia do anestésico tópico, pois a saliva dilui e impede o contato íntimo do tópico com a mucosa.
+        </div>
+        <div class="tip"><strong>Atenção —</strong> Este passo (5) não deve ser omitido mesmo que o próximo (6, antisséptico) seja pulado. A secagem é obrigatória; o antisséptico é opcional.</div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="card ph-prep" id="p6">
+      <div class="num">06</div>
+      <div class="body">
+        <div class="badge b-prep">Preparação</div>
+        <div class="title">Aplicar antisséptico tópico <span class="opt">opcional</span></div>
+        <div class="desc">
+          Após secar os tecidos, pode-se aplicar um antisséptico tópico adequado na zona de injeção — como povidona iodada ou timerosal — para reduzir o risco de introdução de material séptico nas partes moles, diminuindo a chance de inflamação ou infecção. <strong>Antissépticos com álcool devem ser evitados</strong>, pois podem causar queimaduras na mucosa.
+        </div>
+        <div class="tip"><strong>Nota —</strong> Passo opcional. O passo 5 (secar o tecido) que o antecede, porém, é obrigatório e não deve ser suprimido independentemente da decisão sobre o antisséptico.</div>
+      </div>
+    </div>
+
+    <!-- 7 A+B -->
+    <div class="card ph-prep" id="p7">
+      <div class="num">07</div>
+      <div class="body">
+        <div class="badge b-prep">Preparação</div>
+        <div class="title">Aplicar anestésico tópico + comunicar-se com o paciente</div>
+        <div class="desc">
+          <strong>Passo 7A — Aplicar o anestésico tópico:</strong> aplica-se o tópico <em>somente no local exato</em> de penetração da agulha, em pequena quantidade no cotonete aplicador. Quantidades excessivas sobre áreas extensas anestesiam o palato mole e a faringe, geram sabor desagradável e aumentam a absorção sistêmica — com risco de sobredosagem, especialmente com lidocaína tópica. Os tópicos anestesiam os 2–3 mm mais externos da mucosa. O tempo mínimo de contato é <strong>1 minuto</strong>; o ideal é <strong>2 minutos</strong>.
+        </div>
+        <div class="sub">
+          <div class="sub-label">Passo 7B — Comunicação simultânea</div>
+          <div class="sub-title">Comunicar-se com o paciente durante a aplicação do tópico</div>
+          <div class="sub-desc">
+            Durante a aplicação, explicar: <em>"Estou aplicando um anestésico tópico para que o restante do procedimento seja o mais confortável possível."</em> Esta frase transmite expectativa positiva. Evitar sempre: "injeção", "picada", "dor", "vai doer", "não vai doer" — o paciente só processa a palavra negativa. Preferir: "administrar o anestésico", "desconforto leve", "pressão", "formigamento". Dentistas canadenses usam "congelar": "Agora vou congelar a região" — uma alternativa válida.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="card ph-pre" id="p8">
+      <div class="num">08</div>
+      <div class="body">
+        <div class="badge b-pre">Pré-Injeção</div>
+        <div class="title">Estabelecer apoio firme para a mão</div>
+        <div class="desc">
+          Ao retirar o cotonete do tópico, pega-se a seringa preparada. É fundamental manter controle completo sobre ela em todo momento, o que exige <strong>mão estável com ponto de apoio firme</strong>. O apoio pode ser feito sobre a face ou queixo do paciente, sobre o cilindro da própria seringa, ou com o cotovelo próximo ao próprio tórax — conforme o tamanho dos dedos e a técnica sendo executada.
+          <br><br>
+          Duas situações a evitar absolutamente: (1) <em>nenhuma forma de estabilização</em> — aumenta o risco de movimentos inadvertidos da agulha; (2) <em>apoiar o braço sobre o ombro ou braço do paciente</em> — se o paciente se mover (especialmente crianças e apreensos, que movem os braços com frequência), a agulha pode causar lesões graves a ambos.
+        </div>
+        <div class="tip"><strong>Regra —</strong> Qualquer apoio que estabilize a seringa sem aumentar o risco ao paciente é válido. O critério é segurança + controle.</div>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="card ph-pre" id="p9">
+      <div class="num">09</div>
+      <div class="body">
+        <div class="badge b-pre">Pré-Injeção</div>
+        <div class="title">Distender o tecido mole</div>
+        <div class="desc">
+          O tecido na zona de penetração deve estar estirado antes da inserção da agulha — possível em praticamente todas as regiões da boca, exceto o palato (que já está naturalmente tenso). O distendimento permite que a agulha afiada atravesse a mucosa com resistência mínima. <strong>Tecido frouxo é empurrado e rasgado</strong> pela agulha, causando mais desconforto durante a injeção e mais dor pós-operatória.
+          <br><br>
+          Técnicas de distração também são eficazes (balançar o lábio, dispositivos vibratórios como DentalVibe e VibraJect). Porém, a ponta da agulha deve permanecer visível ao profissional em todo momento — não inserir às cegas.
+        </div>
+        <div class="tip"><strong>Resultado —</strong> Anestésico tópico correto + tecido distendido + apoio firme = penetração da agulha passa despercebida em quase 100% dos casos.</div>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="card ph-pre" id="p10">
+      <div class="num">10</div>
+      <div class="body">
+        <div class="badge b-pre">Pré-Injeção</div>
+        <div class="title">Manter a seringa fora do campo de visão do paciente</div>
+        <div class="desc">
+          Com o tecido preparado e o paciente posicionado, o auxiliar deve passar a seringa ao profissional <strong>fora do campo visual do paciente</strong> — seja por trás da cabeça ou passando pela frente dele abaixo da linha dos olhos. Em todos os casos, o paciente não deve ver a seringa. A visão da seringa é um dos principais gatilhos de ansiedade odontológica e pode comprometer toda a abordagem psicológica construída até este ponto.
+        </div>
+        <div class="tip"><strong>Posicionamento —</strong> O profissional destro para injeção à direita senta-se de frente ao paciente; para injeção à esquerda, na mesma direção. O inverso para canhotos. Em todos os casos, a seringa circula fora da visão do paciente.</div>
+      </div>
+    </div>
+
+    <!-- 11 A+B -->
+    <div class="card ph-inj" id="p11">
+      <div class="num">11</div>
+      <div class="body">
+        <div class="badge b-inj">Injeção</div>
+        <div class="title">Introduzir a agulha na mucosa + monitorar e comunicar-se</div>
+        <div class="desc">
+          <strong>Passo 11A — Introduzir a agulha:</strong> com o bisel orientado corretamente (em geral voltado ao osso, conforme a técnica específica), introduza a agulha com suavidade no tecido na zona onde o tópico foi aplicado — até a profundidade do bisel. Com mão apoiada firmemente e tecido corretamente preparado, esta etapa potencialmente dolorosa é realizada sem que o paciente perceba.
+        </div>
+        <div class="sub">
+          <div class="sub-label">Passo 11B — Vigilância e comunicação simultânea</div>
+          <div class="sub-title">Monitorar a face e comunicar-se durante a inserção</div>
+          <div class="sub-desc">
+            Observar a face do paciente durante o passo 11A em busca de sinais de desconforto: franzir a testa ou a fronte, pestanejar, tensão facial. O profissional deve dizer positivamente: <em>"Acho que não vai sentir nada"</em> enquanto a agulha penetra. Evitar: <em>"Isso não vai doer"</em> — frase negativa, o paciente só processa a palavra "doer". O mais frequente é que não se observem alterações na expressão facial — sinal de inserção atraumática.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12 -->
+    <div class="card ph-inj" id="p12">
+      <div class="num">12</div>
+      <div class="body">
+        <div class="badge b-inj">Injeção</div>
+        <div class="title">Injetar algumas gotas da solução anestésica ao avançar <span class="opt">opcional</span></div>
+        <div class="desc">
+          Os passos 12 e 13 são executados em conjunto. É possível anestesiar as partes moles à frente da agulha com algumas gotas antes de avançar. Aguarda-se 2–3 segundos para que a zona seja anestesiada, avança-se a agulha, deposita-se outra pequena quantidade — e repete-se até o alvo. Especialmente recomendado para pacientes mais apreensos, que tendem a reagir a qualquer sensação como se fosse dor.
+          <br><br>
+          Malamed ressalta que, na <strong>maioria dos pacientes, essa injeção durante o avanço é completamente desnecessária</strong> — raramente há dor entre a mucosa superficial e o mucoperióstico. Não é necessário aspirar nesta fase pelo volume ínfimo e pelo ponto de injeção continuamente cambiante.
+        </div>
+        <div class="tip"><strong>Limite —</strong> Em bloqueios como o do nervo alveolar inferior (inserção de 20–25 mm), não depositar mais de 1/8 do tubete nas partes moles ao longo do trajeto.</div>
+      </div>
+    </div>
+
+    <!-- 13 -->
+    <div class="card ph-inj" id="p13">
+      <div class="num">13</div>
+      <div class="body">
+        <div class="badge b-inj">Injeção</div>
+        <div class="title">Avançar lentamente a agulha em direção ao alvo</div>
+        <div class="desc">
+          O avanço da agulha deve ser <strong>lento, controlado e contínuo</strong> em direção à zona-alvo. Se o passo 12 estiver sendo utilizado, o avanço ocorre em etapas com pequenos depósitos intercalados — aguardar 2–3 segundos a cada depósito antes de avançar novamente. A sensação tátil desenvolvida com a prática permite detectar variações sutis de densidade tecidual conforme a agulha se aproxima do osso — a agulha funciona como uma sonda.
+        </div>
+        <div class="tip"><strong>Malamed —</strong> Pacientes questionados sobre o que sentiram enquanto a agulha avançava respondem invariavelmente que "notaram que havia algo ali, mas não doeu".</div>
+      </div>
+    </div>
+
+    <!-- 14 -->
+    <div class="card ph-inj" id="p14">
+      <div class="num">14</div>
+      <div class="body">
+        <div class="badge b-inj">Injeção</div>
+        <div class="title">Depositar gotas antes de tocar o periósteo</div>
+        <div class="desc">
+          Nas técnicas em que a agulha toca ou se aproxima do periósteo, devem ser depositadas algumas gotas da solução <em>antes do contato</em>. O periósteo é <strong>ricamente inervado</strong> e o contato direto da ponta da agulha provoca dor imediata. O depósito prévio anestesia o periósteo e permite o contato atraumático.
+          <br><br>
+          As técnicas que requerem especialmente este passo são: bloqueio do nervo alveolar inferior, bloqueio de Gow-Gates e bloqueio do nervo alveolar superior anterior (infraorbitário). Com a experiência e o refinamento da sensação tátil, é possível detectar a proximidade do osso e depositar a solução no momento exato antes de contatá-lo suavemente.
+        </div>
+        <div class="tip"><strong>Tato clínico —</strong> A profundidade de penetração das partes moles varia entre pacientes. É possível tocar o periósteo inadvertidamente — a experiência permite detectar a aproximação a tempo.</div>
+      </div>
+    </div>
+
+    <!-- 15 -->
+    <div class="card ph-inj" id="p15">
+      <div class="num">15</div>
+      <div class="body">
+        <div class="badge b-inj">Injeção</div>
+        <div class="title">Aspirar × 2 (aspiração obrigatória em duplo plano)</div>
+        <div class="desc">
+          Sempre aspirar antes de depositar qualquer volume significativo de anestésico local. A aspiração determina se a ponta da agulha está dentro de um vaso sanguíneo. Gera-se pressão negativa no tubete — nas seringas tipo arpão, puxa-se o êmbolo <strong>1–2 mm</strong>; nas autoaspirativas, basta cessar a pressão positiva. <strong>A ponta da agulha não deve se mover durante a aspiração</strong> — principiantes tendem a retirar a agulha ao tentar aspirar.
+          <br><br>
+          Qualquer rastro de sangue = aspiração positiva → <strong>não depositar</strong>. Após aspiração negativa, <strong>girar o cilindro da seringa 45° e aspirar novamente</strong> — o bisel pode estar encostado na parede do vaso, produzindo falso negativo. Somente após duas aspirações negativas deposita-se o volume principal. Malamed recomenda aspirações adicionais a cada 1/4 do tubete durante o depósito.
+        </div>
+        <div class="tip"><strong>Dados —</strong> O bloqueio do nervo alveolar inferior apresenta ~10–15% de aspiração positiva. Agulhas 25G são preferidas pois permitem aspiração mais confiável que 27G ou 30G em regiões de alto risco vascular.</div>
+      </div>
+    </div>
+
+    <!-- 16 A+B -->
+    <div class="card ph-inj" id="p16">
+      <div class="num">16</div>
+      <div class="body">
+        <div class="badge b-inj">Injeção</div>
+        <div class="title">Depositar lentamente a solução + comunicar-se com o paciente</div>
+        <div class="desc">
+          <strong>Passo 16A — Depositar lentamente:</strong> com agulha na zona-alvo e duas aspirações negativas, inicia-se o depósito com <strong>pressão suave e contínua sobre o êmbolo</strong>. A velocidade ideal é <em>1 mL em não menos de 60 segundos</em> — portanto um tubete completo de 1,8 mL leva cerca de <strong>2 minutos</strong>. Em pesquisa com 209 dentistas, 84% relataram gastar menos de 20 segundos para injetar 1,8 mL — 6× mais rápido que o recomendado. A injeção rápida desgarra os tecidos, causando desconforto imediato e dor por dias. Um mínimo realista em prática clínica seria 60 segundos/tubete.
+        </div>
+        <div class="sub">
+          <div class="sub-label">Passo 16B — Comunicação simultânea</div>
+          <div class="sub-title">Comunicar-se durante o depósito da solução</div>
+          <div class="sub-desc">
+            Dizer durante o depósito: <em>"Estou administrando o anestésico devagar para ser mais confortável — não estou dando mais do que o habitual."</em> A segunda parte é essencial: alguns pacientes acreditam que a lentidão significa maior volume, o que aumenta a apreensão. Tranquilizá-los sobre a quantidade fixa do tubete é fundamental.
+          </div>
+        </div>
+        <div class="tip"><strong>Método de Malamed —</strong> Depositar 1/4 do tubete → aspirar → depositar 1/4 → aspirar → repetir. Confirma posição extravascular continuamente e automaticamente desacelera o ritmo de injeção.</div>
+      </div>
+    </div>
+
+    <!-- 17 -->
+    <div class="card ph-pos" id="p17">
+      <div class="num">17</div>
+      <div class="body">
+        <div class="badge b-pos">Pós-Injeção</div>
+        <div class="title">Retirar a seringa devagar e reencapar a agulha com segurança</div>
+        <div class="desc">
+          Concluída a injeção, retire a seringa <strong>lentamente</strong> das partes moles. Em seguida, reencape a agulha imediatamente usando a <strong>"técnica da colher" (one-hand scoop)</strong>: posicione a tampa da agulha sobre a bandeja de instrumental e, com apenas uma mão, deslize a ponta da agulha para dentro da tampa — sem tocar fisicamente a tampa com a outra mão. Levante a seringa com a tampa encaixada e descarte em recipiente rígido para perfurocortantes.
+          <br><br>
+          O momento do reencape é o de <strong>maior risco de acidente perfurocortante</strong> em toda a profissão de saúde. A agulha está neste momento contaminada com sangue, tecido e saliva. Nunca reencapar com as duas mãos.
+        </div>
+        <div class="tip"><strong>Biossegurança —</strong> Em caso de acidente com perfurocortante contaminado: lavar com água e sabão imediatamente, notificar o responsável e buscar atendimento médico. É uma emergência ocupacional.</div>
+      </div>
+    </div>
+
+    <!-- 18 -->
+    <div class="card ph-pos" id="p18">
+      <div class="num">18</div>
+      <div class="body">
+        <div class="badge b-pos">Pós-Injeção</div>
+        <div class="title">Observar o paciente após a injeção</div>
+        <div class="desc">
+          Após concluída a injeção, o profissional, o higienista ou o auxiliar deve <strong>permanecer com o paciente</strong> enquanto a anestesia começa a fazer efeito. A maioria das reações farmacológicas adversas verdadeiras ocorre durante a injeção ou nos <strong>5–10 minutos posteriores</strong>. Matsuura demonstrou que 54,9% das urgências em consultórios japoneses ocorreram nesse período.
+          <br><br>
+          <strong>Pacientes nunca devem ser deixados desacompanhados após a injeção.</strong> São relatados casos em que o profissional saiu da sala e retornou para encontrar o paciente em crise convulsiva ou inconsciente.
+        </div>
+        <div class="tip"><strong>Vigilância —</strong> Monitorar coloração de pele, orientação e queixas subjetivas. Manter o paciente reclinado (supino ou semissupino) para prevenir síncope. Permanecer ao lado durante os primeiros minutos críticos.</div>
+      </div>
+    </div>
+
+    <!-- 19 -->
+    <div class="card ph-pos" id="p19">
+      <div class="num">19</div>
+      <div class="body">
+        <div class="badge b-pos">Pós-Injeção</div>
+        <div class="title">Registrar a injeção no prontuário do paciente</div>
+        <div class="desc">
+          É necessário registrar no prontuário: o <strong>anestésico local utilizado</strong>, o <strong>vasoconstritor</strong> empregado (se houver), a <strong>dose em miligramas</strong> da solução administrada, a <strong>agulha utilizada</strong>, a <strong>técnica de injeção</strong> realizada e a <strong>reação do paciente</strong>.
+          <br><br>
+          Exemplo de registro conforme Malamed: <em>"BNAI-D, 25-longa, lidocaína 2% + epinefrina 1:100.000, 36 mg. Procedimento bem tolerado."</em>
+        </div>
+        <div class="tip"><strong>Aspectos legais —</strong> O prontuário é documento médico-legal. O registro completo protege o profissional juridicamente e garante continuidade e segurança do cuidado — evita superdosagem acumulada em sessões subsequentes.</div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <!-- CALLOUTS -->
+  <div class="callout callout-red" style="margin-top:56px;">
+    <div class="callout-lbl lbl-red">⚠ Atenção Crítica — Aspiração Positiva</div>
+    <p>Se houver qualquer rastro de sangue ao aspirar: <strong>não depositar a solução.</strong> Reposicionar a agulha, aspirar novamente nos dois planos e só depositar após duas aspirações negativas consecutivas. Injeção intravascular de anestésico com vasoconstritor pode causar reação sistêmica grave com risco de vida.</p>
+  </div>
+
+  <div class="callout callout-gold">
+    <div class="callout-lbl lbl-gold">✦ Princípio Central — A Velocidade de Depósito</div>
+    <p>A causa mais frequente de dor durante a injeção não é a agulha — é a <strong>velocidade de depósito excessiva</strong>. 84% dos dentistas pesquisados gastavam menos de 20 segundos para injetar 1,8 mL. Malamed recomenda mínimo de 60 segundos por tubete completo (ideal: 2 minutos). Os outros 18 passos existem para construir o contexto ideal para que este momento seja atraumático.</p>
+  </div>
+
+  <!-- TABELA RESUMO -->
+  <div class="sec-hdr">
+    <div class="sec-line"></div>
+    <h2>Tabela Resumo</h2>
+    <div class="sec-line r"></div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Passo</th>
+          <th>Fase</th>
+          <th>Objetivo Principal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>01</td><td>Agulha afiada e esterilizada</td><td>Materiais</td><td>Evitar trauma mecânico no tecido</td></tr>
+        <tr><td>02</td><td>Verificar fluxo da solução</td><td>Materiais</td><td>Garantir permeabilidade da agulha/seringa</td></tr>
+        <tr><td>03</td><td>Avaliar necessidade de aquecer</td><td>Materiais</td><td>Temperatura ambiente é suficiente; evitar extremos</td></tr>
+        <tr><td>04</td><td>Posicionar o paciente (decúbito supino)</td><td>Preparação</td><td>Prevenir síncope vasovagal</td></tr>
+        <tr><td>05</td><td>Secar o tecido com gaze</td><td>Preparação</td><td>Maximizar eficácia do anestésico tópico</td></tr>
+        <tr><td>06</td><td>Antisséptico tópico <span class="opt-t">opcional</span></td><td>Preparação</td><td>Reduzir carga bacteriana local</td></tr>
+        <tr><td>07A</td><td>Aplicar anestésico tópico (mín. 1–2 min)</td><td>Preparação</td><td>Anestesiar epitélio superficial da mucosa</td></tr>
+        <tr><td>07B</td><td>Comunicar-se durante a aplicação do tópico</td><td>Preparação</td><td>Criar expectativa positiva; linguagem adequada</td></tr>
+        <tr><td>08</td><td>Estabelecer apoio firme para a mão</td><td>Pré-Injeção</td><td>Estabilidade e precisão da agulha</td></tr>
+        <tr><td>09</td><td>Distender o tecido mole</td><td>Pré-Injeção</td><td>Reduzir resistência e sensibilidade da mucosa</td></tr>
+        <tr><td>10</td><td>Seringa fora do campo visual do paciente</td><td>Pré-Injeção</td><td>Prevenir gatilho de ansiedade</td></tr>
+        <tr><td>11A</td><td>Introduzir a agulha na mucosa</td><td>Injeção</td><td>Penetração suave e atraumática</td></tr>
+        <tr><td>11B</td><td>Monitorar face e comunicar durante a inserção</td><td>Injeção</td><td>Detectar desconforto; manter vínculo positivo</td></tr>
+        <tr><td>12</td><td>Injetar gotas ao avançar <span class="opt-t">opcional</span></td><td>Injeção</td><td>Anestesiar o trajeto da agulha</td></tr>
+        <tr><td>13</td><td>Avançar lentamente ao alvo</td><td>Injeção</td><td>Atingir zona-alvo com controle tátil</td></tr>
+        <tr><td>14</td><td>Gotas antes de tocar o periósteo</td><td>Injeção</td><td>Anestesiar o periósteo antes do contato</td></tr>
+        <tr><td>15</td><td>Aspirar × 2 (rotação de 45°)</td><td>Injeção</td><td>Prevenir injeção intravascular</td></tr>
+        <tr><td>16A</td><td>Depositar lentamente (mín. 60 seg/tubete)</td><td>Injeção</td><td>Evitar dor por pressão tecidual; segurança sistêmica</td></tr>
+        <tr><td>16B</td><td>Comunicar durante o depósito</td><td>Injeção</td><td>Tranquilizar sobre lentidão e volume fixo</td></tr>
+        <tr><td>17</td><td>Retirar devagar + reencapar (técnica 1 mão)</td><td>Pós-Injeção</td><td>Evitar laceração; prevenir acidente perfurocortante</td></tr>
+        <tr><td>18</td><td>Observar o paciente</td><td>Pós-Injeção</td><td>Identificar reações adversas nos primeiros 5–10 min</td></tr>
+        <tr><td>19</td><td>Registrar no prontuário</td><td>Pós-Injeção</td><td>Documentação legal e continuidade do cuidado</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PRINCÍPIOS -->
+  <div class="sec-hdr">
+    <div class="sec-line"></div>
+    <h2>Princípios Fundamentais</h2>
+    <div class="sec-line r"></div>
+  </div>
+
+  <div class="principles">
+    <div class="pcrd">
+      <h3>Técnica + Comunicação</h3>
+      <p>Malamed define explicitamente dois componentes inseparáveis. Os passos "B" (7B, 11B, 16B) são de pura comunicação e ocorrem simultaneamente aos "A". Ignorar a comunicação é executar apenas metade da técnica — e frequentemente a metade que faz mais diferença para o paciente ansioso.</p>
+    </div>
+    <div class="pcrd">
+      <h3>Velocidade é a Variável-Chave</h3>
+      <p>84% dos dentistas pesquisados gastavam menos de 20 segundos por tubete. O mínimo recomendado é 60 segundos — 3× mais lento que a prática comum. A dor mais frequente durante a injeção não vem da agulha, mas da velocidade do depósito que desgarra os tecidos.</p>
+    </div>
+    <div class="pcrd">
+      <h3>Temperatura Ambiente, Não Aquecimento</h3>
+      <p>Ao contrário do senso comum, Malamed não recomenda aquecer ativamente o tubete. Temperatura ambiente (~22 °C) já é adequada. O problema são os extremos: aquecedores de lâmpada superaquecem a solução e degradam o vasoconstritor; geladeiras exigem esperar o retorno à temperatura ambiente.</p>
+    </div>
+    <div class="pcrd">
+      <h3>Aspiração em Dois Planos</h3>
+      <p>A aspiração simples pode gerar falso negativo: o bisel encostado na parede do vaso obstrui o fluxo. Girar 45° e aspirar novamente elimina esse risco. Aspirações repetidas a cada 1/4 do tubete também confirmam posição extravascular e desaceleram automaticamente o ritmo.</p>
+    </div>
+    <div class="pcrd">
+      <h3>A Síncope como Urgência Previsível</h3>
+      <p>Mais de 50% das urgências médicas em Odontologia são síncopes vasovagais durante ou logo após a injeção. O decúbito supino (passo 4) é a medida preventiva mais simples e eficaz — elimina o componente gravitacional que agrava a isquemia cerebral em pacientes ansiosos.</p>
+    </div>
+    <div class="pcrd">
+      <h3>A Linguagem como Instrumento Clínico</h3>
+      <p>Palavras como "dor", "doer", "picada", "injeção" ativam respostas de medo. Malamed instrui a substituí-las sistematicamente: "administrar o anestésico", "desconforto leve", "pressão", "formigamento". O sistema nervoso do paciente responde ao que ouve — a linguagem é parte da anestesia.</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>MALAMED, Stanley F. · <em>Handbook of Local Anesthesia</em> · 6.ª Edição · Elsevier, 2013</p>
+    <p>Capítulo 11 · Técnica Básica de Injeção · p. 157–167</p>
+    <p>Técnica desenvolvida por Nathan Friedman · Dept. de Comportamento Humano · USC School of Dentistry</p>
+    <p style="margin-top:6px;">Material de Estudo · Anestesiologia em Odontologia</p>
+  </footer>
+
+</div>
+</body>
+</html>
